@@ -1,3 +1,4 @@
+// start multiple backend servers for testing
 const { spawn } = require('child_process');
 
 const backends = [

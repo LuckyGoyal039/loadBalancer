@@ -25,7 +25,7 @@ childLBs.forEach((lb, index) => {
       STRESS_TEST: STRESS_TEST.toString()
     };
 
-    const child = spawn('node', ['child-lb.js'], {
+    const child = spawn('node', ['childLb.js'], {
       env,
       stdio: 'inherit',
       cwd: __dirname
@@ -43,7 +43,7 @@ setTimeout(() => {
     STRESS_TEST: STRESS_TEST.toString()
   };
 
-  const master = spawn('node', ['master-lb.js'], {
+  const master = spawn('node', ['masterLb.js'], {
     env,
     stdio: 'inherit',
     cwd: __dirname
@@ -62,3 +62,4 @@ process.on('SIGINT', () => {
   processes.forEach(p => p.kill());
   process.exit(0);
 });
+
