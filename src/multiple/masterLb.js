@@ -17,7 +17,7 @@ const CHILD_LBS = [
 ];
 
 // Pre-allocated response for stress test mode
-const STRESS_RESPONSE = Buffer.from('{"status":"ok","mode":"stress-test","source":"master-lb"}');
+const STRESS_RESPONSE = Buffer.from('{"status":"ok","mode":"stress-test","source":"masterLb"}');
 const HEADERS_JSON = { 'Content-Type': 'application/json', 'Connection': 'keep-alive' };
 
 if (cluster.isPrimary) {

@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  # Dashboard - serves the frontend
+  dashboard:
+    build:
+      context: ./src/dashboard
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - orchestrator
+    networks:
+      - lb-network
+
+  # Orchestrator - manages scaling
+  orchestrator:
+    build:
+      context: .
+      dockerfile: ./src/orchestrator/Dockerfile
+    ports:
+      - "9000:9000"   # API
+      - "9001:9001"   # WebSocket
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock  # For Docker control
+    environment:
+      - USE_DOCKER=true
+      - NODE_ENV=production
+    networks:
+      - lb-network
+
+  # Load Balancer
+  loadbalancer:
+    build:
+      context: .
+      dockerfile: ./src/loadbalancer/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - LB_PORT=8080
+      - ORCHESTRATOR_HOST=orchestrator
+      - ORCHESTRATOR_PORT=9000
+    depends_on:
+      - orchestrator
+    networks:
+      - lb-network
+
+  # Load Generator (for testing)
+  loadgenerator:
+    build:
+      context: .
+      dockerfile: ./src/loadgenerator/Dockerfile
+    environment:
+      - TARGET_HOST=loadbalancer
+      - TARGET_PORT=8080
+      - ORCHESTRATOR_WS=ws://orchestrator:9001
+      - WORKERS=4
+    depends_on:
+      - loadbalancer
+    networks:
+      - lb-network
+    profiles:
+      - testing  # Only start with --profile testing
+
+networks:
+  lb-network:
+    driver: bridge
